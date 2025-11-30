@@ -1,0 +1,176 @@
+===========================================================
+FACE RECOGNITION SECURITY SYSTEM - COMPLETE USER GUIDE
+===========================================================
+
+This project implements a complete LBPH-based face recognition
+system using MediaPipe face detection and a Dockerized Flask
+web application.
+
+You can either:
+(1) Capture your own dataset and train a new model, OR
+(2) Use the pre-trained model directly in Docker.
+
+-----------------------------------------------------------
+🧭 PROJECT STRUCTURE
+-----------------------------------------------------------
+
+📄 dataset_capturing.py     → Capture face images from webcam
+📄 train_model.py           → Train LBPH model → generates trainer.yml
+📄 test_model_accuracy.py   → Determine best confidence threshold value
+📄 recognize_face.py        → Real-time local face recognition (without Docker)
+📄 app.py                   → Flask backend for browser-based recognition
+📄 index.html               → Web UI for recognition and webcam access
+📄 Dockerfile               → Container build configuration
+📄 requirements.txt         → Python dependencies
+📄 trainer.yml              → Trained face recognition model (after training)
+📄 guidance.txt             → You are here
+
+-----------------------------------------------------------
+📦 FILE USAGE SUMMARY
+-----------------------------------------------------------
+
+Used INSIDE Docker (Deployment):
+- app.py
+- index.html
+- trainer.yml  (must exist before building Docker image)
+- Dockerfile
+- requirements.txt
+
+Used LOCALLY (Before Deployment):
+- dataset_capturing.py
+- train_model.py
+- test_model_accuracy.py
+- recognize_face.py (optional testing)
+
+Docker DOES NOT train the model. You must train locally first.
+
+-----------------------------------------------------------
+1️⃣ INSTALL REQUIREMENTS (LOCAL ONLY)
+-----------------------------------------------------------
+
+> pip install -r requirements.txt
+
+⚠️ Make sure opencv-contrib-python is installed for LBPH support.
+
+-----------------------------------------------------------
+2️⃣ CAPTURE YOUR FACE DATASET
+-----------------------------------------------------------
+
+> python dataset_capturing.py
+
+Follow instructions on screen:
+- Position your face in front of webcam
+- Press SPACE to take pictures
+- Press ESC to save and exit
+
+Images will be saved inside:
+📁 dataset/YourName/
+
+-----------------------------------------------------------
+3️⃣ TRAIN THE MODEL
+-----------------------------------------------------------
+
+> python train_model.py
+
+This generates:
+📄 trainer.yml → LBPH face recognition model
+
+Copy this file next to app.py before building Docker.
+
+-----------------------------------------------------------
+4️⃣ TEST ACCURACY & FIND THRESHOLD
+-----------------------------------------------------------
+
+> python test_model_accuracy.py
+
+You will get output like:
+
+Optimal Threshold: 82.5  
+Recommended Threshold: 85
+
+Update this value in:
+
+- app.py
+- recognize_face.py
+
+Example:
+CONFIDENCE_THRESHOLD = 85
+
+-----------------------------------------------------------
+5️⃣ LOCAL REAL-TIME RECOGNITION (NO DOCKER)
+-----------------------------------------------------------
+
+> python recognize_face.py
+
+✔ Authorized user → Green box + name  
+❌ Unknown → Red box + "Unknown Intruder"
+
+Press `q` to exit.
+
+-----------------------------------------------------------
+6️⃣ RUN THE DOCKER WEB SYSTEM (RECOMMENDED)
+-----------------------------------------------------------
+
+STEP 1: Build Docker image
+
+> docker build -t face-recog-app .
+
+STEP 2: Run container
+
+> docker run -d -p 8080:8080 --name recognition-web-app face-recog-app
+
+STEP 3: Open browser
+
+➡ http://localhost:8080
+
+Use UI buttons to:
+- Start Webcam
+- Recognize Face
+- View result
+
+-----------------------------------------------------------
+7️⃣ CLEANUP COMMANDS
+-----------------------------------------------------------
+
+Stop server:
+> docker stop recognition-web-app
+
+Delete container:
+> docker rm recognition-web-app
+
+Free disk space:
+> docker system prune -a
+
+-----------------------------------------------------------
+8️⃣ TROUBLESHOOTING
+-----------------------------------------------------------
+
+❌ Model not loaded
+→ trainer.yml missing. Run train_model.py again.
+
+❌ Access denied for known user
+→ Add more images with different angles / hairstyles
+→ Re-train model
+→ Adjust CONFIDENCE_THRESHOLD
+
+❌ Webcam not detected
+→ Allow camera permission in browser
+→ Close apps like Zoom or Teams
+
+-----------------------------------------------------------
+🎯 SUMMARY
+-----------------------------------------------------------
+
+This project enables you to:
+
+✔ Capture facial datasets  
+✔ Train an LBPH model  
+✔ Test accuracy to reduce false positives  
+✔ Run real-time recognition locally  
+✔ Deploy full system inside Docker with web UI  
+
+You now have an end-to-end face authentication solution 🚀
+
+===========================================================
+END OF FILE
+===========================================================
