@@ -1,0 +1,5 @@
+flask
+opencv-contrib-python
+mediapipe
+numpy
+Pillow
